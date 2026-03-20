@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora COD — EcomBomb</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --white: #ffffff;
+  --bg: #f5f5f7;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.14);
+  --blue: #0071e3;
+  --blue-light: #e8f2ff;
+  --blue-mid: #b8d4f8;
+  --blue-dark: #0051a2;
+  --text: #1d1d1f;
+  --text2: #424245;
+  --muted: #86868b;
+  --green: #1a7f3c;
+  --green-bg: #eaf5ed;
+  --red: #c0392b;
+  --red-bg: #fdf0ef;
+  --amber: #b7600a;
+  --amber-bg: #fef3e2;
+  --shadow: 0 4px 16px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.05);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+html, body { height: 100%; -webkit-font-smoothing: antialiased; }
+body { background: var(--white); color: var(--text); font-family: var(--font); }
+
+/* ── HEADER ── */
+.app-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 20px 10px; gap: 10px;
+}
+.header-logo img { height: 66px; width: auto; object-fit: contain; display: block; }
+.pill-nav {
+  display: flex; gap: 3px;
+  background: rgba(0,0,0,0.06); border-radius: 100px; padding: 3px;
+}
+.pill-btn {
+  padding: 7px 18px; border-radius: 100px; border: none;
+  background: transparent; color: var(--muted);
+  font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.pill-btn.active { background: var(--white); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+.pill-btn:hover:not(.active) { color: var(--text2); }
+
+/* ── LAYOUT ── */
+.screen { display: none; animation: rise 0.3s cubic-bezier(0.22,1,0.36,1) both; }
+.screen.active { display: block; }
+.page {
+  max-width: 540px; margin: 0 auto; width: 100%;
+  padding: 0 20px 80px; margin-top: 128px;
+}
+
+/* ── SCREEN HEADER ── */
+.screen-header { text-align: center; padding: 32px 0 24px; margin-bottom: 4px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--blue); margin-bottom: 10px;
+}
+.eyebrow-dot { width: 5px; height: 5px; background: var(--blue); border-radius: 50%; }
+h1, h2 {
+  font-size: clamp(1.55rem, 4vw, 2rem); font-weight: 800;
+  letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 10px;
+}
+.screen-subtitle { font-size: 13.5px; color: var(--text2); line-height: 1.65; max-width: 380px; margin: 0 auto; }
+.screen-subtitle strong { color: var(--text); font-weight: 700; }
+
+/* ── CALLOUT ── */
+.callout {
+  display: flex; gap: 12px; align-items: flex-start;
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px;
+}
+.callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.callout-title { font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+.callout-body { font-size: 12px; line-height: 1.6; }
+.callout-yellow { background: #fffbeb; border: 1px solid #fde68a; }
+.callout-yellow .callout-title { color: #92400e; }
+.callout-yellow .callout-body { color: #78350f; }
+.callout-blue { background: var(--blue-light); border: 1px solid var(--blue-mid); }
+.callout-blue .callout-title { color: var(--blue-dark); }
+.callout-blue .callout-body { color: var(--text2); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 10px;
+}
+.section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── INPUTS ── */
+.input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 11px; font-weight: 600; color: var(--muted); }
+.input-row {
+  display: flex; align-items: center;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); overflow: hidden;
+  transition: border-color 0.15s, background 0.15s;
+}
+.input-row:focus-within {
+  background: var(--white); border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(0,113,227,0.1);
+}
+.prefix { font-size: 14px; font-weight: 600; color: var(--muted); padding: 11px 4px 11px 14px; flex-shrink: 0; }
+input[type="number"] {
+  background: transparent; border: none; outline: none;
+  color: var(--text); font-family: var(--font);
+  font-size: 18px; font-weight: 700; width: 100%; padding: 11px 14px 11px 4px;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* ── TOGGLE OPERADOR ── */
+.toggle-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.toggle-btn {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 13px 10px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border); background: var(--bg);
+  cursor: pointer; transition: all 0.18s; gap: 3px; position: relative;
+}
+.toggle-btn:hover { border-color: var(--blue-mid); background: var(--blue-light); }
+.toggle-btn.active {
+  border-color: var(--blue); background: var(--blue-light);
+  box-shadow: 0 0 0 3px rgba(0,113,227,0.1);
+}
+.toggle-btn.active::after {
+  content: '✓'; position: absolute; top: 7px; right: 9px;
+  font-size: 11px; font-weight: 800; color: var(--blue);
+}
+.toggle-name { font-size: 15px; font-weight: 800; color: var(--text); }
+.toggle-desc { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.4; }
+.toggle-btn.active .toggle-name { color: var(--blue-dark); }
+.toggle-badge { font-size: 10px; font-weight: 700; background: var(--blue); color: white; padding: 2px 7px; border-radius: 100px; margin-top: 2px; }
+.toggle-btn.active .toggle-badge { background: var(--blue-dark); }
+.log-info { margin-top: 10px; background: var(--bg); border-radius: var(--radius-sm); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 5px 14px; }
+.log-item { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.log-item strong { color: var(--text2); font-weight: 600; }
+.log-dot { width: 4px; height: 4px; background: var(--border-strong); border-radius: 50%; flex-shrink: 0; }
+
+/* ── RANGES ── */
+.ranges-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.range-field { display: flex; flex-direction: column; gap: 6px; }
+.range-header { display: flex; justify-content: space-between; align-items: center; }
+.range-val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 3px;
+  background: linear-gradient(to right, var(--blue) 0%, var(--blue) var(--pct,80%), rgba(0,0,0,0.1) var(--pct,80%));
+  border-radius: 3px; outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px;
+  background: var(--white); border: 2px solid var(--blue); border-radius: 50%;
+  cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.15); transition: transform 0.15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); box-shadow: 0 0 0 5px rgba(0,113,227,0.12); }
+.range-sub { font-size: 10px; color: var(--muted); }
+
+/* ── PRICE CHIPS ── */
+.price-chips { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.pchip {
+  padding: 12px 4px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); background: var(--bg);
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+  color: var(--muted); cursor: pointer; transition: all 0.15s; text-align: center;
+}
+.pchip.active { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); box-shadow: 0 0 0 3px rgba(0,113,227,0.1); }
+.pchip:hover:not(.active) { border-color: var(--muted); color: var(--text); }
+.pchip-warning { font-size: 9px; color: var(--amber); font-weight: 600; margin-top: 2px; }
+
+/* ── RESULT CARDS ── */
+.result-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px 24px;
+  box-shadow: var(--shadow-lg); text-align: center; margin-bottom: 10px;
+}
+.result-card.blue-top { border-top: 3px solid var(--blue); }
+.result-card.green-top { border-top: 3px solid var(--green); }
+
+.result-eyebrow {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.blue-top .result-eyebrow { color: var(--blue); }
+.green-top .result-eyebrow { color: var(--green); }
+
+.result-big {
+  font-size: clamp(4rem, 15vw, 6.5rem); font-weight: 800;
+  letter-spacing: -0.06em; line-height: 0.95; margin-bottom: 6px; transition: color 0.3s;
+}
+.result-sub { font-size: 12px; color: var(--muted); margin-bottom: 0; }
+.result-divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+/* ── CPA COMPARE ── */
+.cpa-compare {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; flex-wrap: wrap;
+  background: var(--blue-light); border: 1px solid var(--blue-mid);
+  border-radius: var(--radius-sm); padding: 14px 16px;
+}
+.cpa-compare-col { text-align: center; }
+.cpa-compare-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.cpa-compare-val { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+.cpa-compare-arrow { font-size: 18px; color: var(--muted); }
+.cpa-compare-gap { width: 100%; text-align: center; font-size: 12px; font-weight: 600; margin-top: 4px; }
+
+/* ── VERDICT ── */
+.verdict {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 100px; font-size: 12.5px; font-weight: 700;
+}
+.verdict-good { background: var(--green-bg); color: var(--green); }
+.verdict-warn { background: var(--amber-bg); color: var(--amber); }
+.verdict-bad  { background: var(--red-bg); color: var(--red); }
+
+/* ── MINI METRICS ── */
+.mini-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 16px; }
+.mini-metric { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 8px; text-align: center; }
+.mini-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.mini-val { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+
+/* ── BEROAS ROW ── */
+.beroas-row {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--bg); border-radius: var(--radius-sm);
+  padding: 12px 16px; margin-top: 8px;
+}
+.beroas-label { font-size: 12px; color: var(--text2); }
+.beroas-label strong { color: var(--text); font-weight: 700; }
+.beroas-val { font-size: 1.1rem; font-weight: 800; color: var(--blue); letter-spacing: -0.02em; }
+.beroas-hint { font-size: 10px; color: var(--muted); text-align: right; margin-top: 2px; }
+
+/* ── NEXT STEP BOX ── */
+.next-step {
+  background: var(--text); color: white;
+  border-radius: var(--radius); padding: 16px 20px;
+  margin-top: 8px; display: flex; gap: 12px; align-items: flex-start;
+}
+.next-step-icon { font-size: 20px; flex-shrink: 0; }
+.next-step-title { font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+.next-step-body { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.55; }
+.next-step-body strong { color: white; }
+
+/* ── VIABILITY BADGE ── */
+.viabilidad-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 100px;
+  font-size: 12px; font-weight: 700; margin-bottom: 14px;
+}
+.vb-green { background: var(--green-bg); color: var(--green); }
+.vb-amber { background: var(--amber-bg); color: var(--amber); }
+.vb-red   { background: var(--red-bg); color: var(--red); }
+
+/* ── DESGLOSE ── */
+.breakdown { background: var(--bg); border-radius: var(--radius-sm); padding: 14px 16px; text-align: left; }
+.pb-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; color: var(--text2); }
+.pb-row .pb-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pb-row.pb-total {
+  border-top: 1px solid var(--border); margin-top: 6px; padding-top: 8px;
+  font-weight: 700; color: var(--text); font-size: 13.5px;
+}
+
+
+/* ── DISCLAIMER ── */
+.disclaimer { text-align: center; font-size: 11px; color: var(--muted); line-height: 1.6; margin-top: 8px; padding-bottom: 8px; }
+
+@media (max-width: 400px) {
+  .input-grid, .ranges-grid { grid-template-columns: 1fr; }
+  .price-chips { grid-template-columns: repeat(2,1fr); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── IVA CHECK ── */
+.iva-check-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  user-select: none;
+}
+.iva-check-wrap:hover { border-color: var(--border-strong); }
+
+.iva-checkbox {
+  width: 20px; height: 20px; flex-shrink: 0;
+  border-radius: 6px; border: 2px solid var(--border-strong);
+  background: var(--white); margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; font-size: 12px; font-weight: 800;
+}
+.iva-check-wrap.checked .iva-checkbox {
+  background: var(--blue); border-color: var(--blue); color: white;
+}
+.iva-check-label { flex: 1; }
+.iva-check-title {
+  font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px;
+}
+.iva-check-body {
+  font-size: 11.5px; color: var(--muted); line-height: 1.55;
+}
+.iva-check-body strong { color: var(--amber); font-weight: 700; }
+.iva-check-wrap.checked .iva-check-body strong { color: var(--green); }
+
+/* ── RESUMEN SCREEN ── */
+.producto-input-wrap {
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;
+}
+.producto-input {
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+  font-family: var(--font); font-size: 17px; font-weight: 700;
+  color: var(--text); outline: none; width: 100%;
+  transition: border-color 0.15s;
+}
+.producto-input::placeholder { color: var(--muted); font-weight: 500; }
+.producto-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,113,227,0.1); background: var(--white); }
+
+.summary-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px 24px;
+  box-shadow: var(--shadow-lg); margin-bottom: 10px;
+}
+.summary-product-name {
+  font-size: 1.1rem; font-weight: 800; color: var(--text);
+  letter-spacing: -0.02em; margin-bottom: 4px;
+  min-height: 1.4em;
+}
+.summary-date { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+
+.summary-hero {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+}
+.summary-hero-item {
+  background: var(--bg); border-radius: var(--radius-sm); padding: 14px;
+  text-align: center;
+}
+.summary-hero-item.blue { background: var(--blue-light); border: 1px solid var(--blue-mid); }
+.summary-hero-item.green { background: var(--green-bg); border: 1px solid #a8d5b5; }
+.summary-hero-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.summary-hero-item.blue .summary-hero-lbl { color: var(--blue-dark); }
+.summary-hero-item.green .summary-hero-lbl { color: var(--green); }
+.summary-hero-val { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
+.summary-hero-item.blue .summary-hero-val { color: var(--blue); }
+.summary-hero-item.green .summary-hero-val { color: var(--green); }
+
+.summary-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0; border-top: 1px solid var(--border); font-size: 13px;
+}
+.summary-row:first-of-type { border-top: none; }
+.summary-row-lbl { color: var(--muted); }
+.summary-row-val { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.summary-operador {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--blue-light); border: 1px solid var(--blue-mid);
+  border-radius: 100px; padding: 4px 12px;
+  font-size: 11px; font-weight: 700; color: var(--blue-dark);
+  margin-bottom: 16px;
+}
+
+.summary-verdict {
+  border-radius: var(--radius-sm); padding: 12px 16px; margin-top: 12px;
+  font-size: 12px; font-weight: 600; line-height: 1.55; text-align: center;
+}
+
+.dl-btn {
+  width: 100%; padding: 15px;
+  background: var(--text); color: white;
+  border: none; border-radius: var(--radius);
+  font-family: var(--font); font-size: 15px; font-weight: 700;
+  cursor: pointer; letter-spacing: -0.01em;
+  transition: all 0.18s;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.dl-btn:hover { background: #3a3a3c; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+.dl-btn:active { transform: none; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-logo">
+    <img src="data:image/jpeg;base64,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xbCJErPobBylQ7d522cu6yzIckwERRr0ev1K5wkuj790u+g++n7n8LNvqe+wZ8QDg1TrM9qUj6UeXgw9sBDNlgvGyBr2AZz+SZJNtzg+GGTjnoZDUTHxZ9bzp4EruqvefuZiscdswBJ4nc8L5gKdk3i0seduR82aecsz2OOzvpgi2bJ+TdoQu6k47jgijfMU2BpSQgnQHO2zjq7TUFRJML9BP0ExLNr7TSyL0W+paP8AuU/51MYwcmYVbUUO2BX3MN2B/Oh4M6XVAqXVG7TgrowvcbguaWh2Oj1EldEDzH6oSMjFuGPiXFAtlvCDSxOuSvuYydRUB7mkzgnEbri4gZjUGXFZfaMN/wBmvOK7tiQbfIkd+KU+0VHy6Xs1jEsSvITN5NNIm3IAQ16aR40B+ZR8xsNqXYoQlsNrm/8AS5fcjKtFe+76yl6n8L2/EQ/9tI9G5u+K/BgObyYYUYSIEhWkuMJG2UQB1YTbpbWX16vWUPnuh3RW8d0ir2CIxfUtAl3E9kbJEIC8MRjApsvZtGV7HHLddT3jvs/lm1xiaSFF/GZX2mv3yvRFNB2npHSaQ3ZEsQ+ltRVvWURzzXzDvCYbXXj0h2L70Id3pC/VFUrWgOcyyXIXKNXxwS9Tbu/eYJfolC0Dwj0wUMWCJyVcIaNzVU7N7w+8KcxxdTB4+VcaWIAUBLu/We8mqrsieTNzMlvfYx7S41cgHwIqNGf1XN6nxAr7xUp6jZBQloNB4XYU0LzMRTdIumKkR5FAP3H1axD7nok0J7qLFow7F6rGoBDYHoNOzDb/AJQHRlwDR1g616DPvwzia69A/SP9MHtpwHMq0dj/AJXyiNDdlnq8z1ySefc/8hYU6In4WOLYdrr17MEn1G+QYiaOTd3/AAgQHWRX2Z80b+lbggdMeGdMGhzFJNTGjNPGoHT8uAEKR3jjYq7V57TrHyxQGeVhKytDu8r1XP5KZdDsTtBnHQXYB4euMFNN3qiUEjcqFC2N/wD0v//aAAwDAQACAAMAAAAQ888888888888888888856888888888888888888888888888888888888888888888888G2M4w888888888888888888888888888888888888888888888u6nyYlZ88888888888888888888888888888888888888888888sU3w0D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" alt="EcomBomb">
+  </div>
+  <nav class="pill-nav">
+    <button class="pill-btn active" id="pill-precio" onclick="switchScreen('precio')">💰 Precio de venta</button>
+    <button class="pill-btn" id="pill-cpa" onclick="switchScreen('cpa')">🎯 CPA Máximo</button>
+    <button class="pill-btn" id="pill-resumen" onclick="switchScreen('resumen')">📄 Resumen</button>
+  </nav>
+</header>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════════
+     PANTALLA 1 — PRECIO DE VENTA
+═══════════════════════════════════════════ -->
+<div class="screen active" id="screen-precio">
+
+  <div class="screen-header">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>Paso 1 · Testeo</div>
+    <h2>¿Es viable vender<br>a €24.99 o €29.99?</h2>
+    <p class="screen-subtitle">Antes de lanzar anuncios, comprueba si los números tienen sentido al precio que quieres vender.</p>
+  </div>
+
+  <div class="callout callout-yellow">
+    <div class="callout-icon">💡</div>
+    <div>
+      <div class="callout-title">En testeo, el precio bajo gana al margen alto</div>
+      <div class="callout-body">Validar a €24.99 con poco margen enseña más que no validar a €34.99 esperando el margen perfecto. Primero confirma que el producto vende, luego optimiza.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Tu producto</div>
+    <div class="field">
+      <div class="field-label">¿Cuánto te cuesta el producto?</div>
+      <div class="input-row">
+        <span class="prefix">€</span>
+        <input type="number" id="p2-coste" value="4.00" step="0.01" min="0" oninput="calcularPrecio()">
+      </div>
+
+    </div>
+
+  <div class="iva-check-wrap" id="iva-check" onclick="toggleIva()">
+    <div class="iva-checkbox" id="iva-checkbox"></div>
+    <div class="iva-check-label">
+      <div class="iva-check-title">¿Tu proveedor te cobra IVA? (+21% al coste)</div>
+      <div class="iva-check-body" id="iva-check-body">
+        No lo marques si no estás seguro al 100%. <strong>Averígualo antes de lanzar</strong> — afecta directamente a tu coste real.
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="card">
+    <div class="section-label">Operador logístico</div>
+    <div class="toggle-wrap">
+      <button class="toggle-btn" id="btn-dropi-p" onclick="selectOperador('dropi')">
+        <span class="toggle-name">Dropi</span>
+        <span class="toggle-desc">Todo incluido,<br>sin coste devolución</span>
+        <span class="toggle-badge">~€7 total</span>
+      </button>
+      <button class="toggle-btn active" id="btn-dropea-p" onclick="selectOperador('dropea')">
+        <span class="toggle-name">Dropea</span>
+        <span class="toggle-desc">Envío + fulfill + COD<br>con coste devolución</span>
+        <span class="toggle-badge">~€6.50 neto</span>
+      </button>
+    </div>
+    <div class="log-info" id="log-info-p"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Tasas logísticas (testeo)</div>
+    <div class="ranges-grid">
+      <div class="range-field">
+        <div class="range-header">
+          <div class="field-label">% Enviados</div>
+          <div class="range-val" id="lbl-envio-p">90%</div>
+        </div>
+        <input type="range" id="pct-envio-p" min="50" max="100" value="90" oninput="syncRanges('p'); calcularPrecio();">
+        <div class="range-sub">De 100 leads, cuántos se envían</div>
+      </div>
+      <div class="range-field">
+        <div class="range-header">
+          <div class="field-label">% Entregados</div>
+          <div class="range-val" id="lbl-entrega-p">80%</div>
+        </div>
+        <input type="range" id="pct-entrega-p" min="30" max="100" value="80" oninput="syncRanges('p'); calcularPrecio();">
+        <div class="range-sub">De los enviados, cuántos se cobran</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Precio de testeo</div>
+    <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px;">
+      Los precios que mejor funcionan en COD España. <strong style="color:var(--text);">Empieza por el más bajo viable.</strong>
+    </p>
+    <div class="price-chips">
+      <button class="pchip" id="pchip-1999" onclick="setPrecioTesteo(19.99,this)">
+        €19.99<div class="pchip-warning">⚠️ Riesgo</div>
+      </button>
+      <button class="pchip active" id="pchip-2499" onclick="setPrecioTesteo(24.99,this)">€24.99</button>
+      <button class="pchip" id="pchip-2999" onclick="setPrecioTesteo(29.99,this)">€29.99</button>
+      <button class="pchip" id="pchip-3499" onclick="setPrecioTesteo(34.99,this)">€34.99</button>
+    </div>
+  </div>
+
+  <div class="result-card green-top">
+    <div class="result-eyebrow" id="p2-eyebrow">Analizando viabilidad</div>
+    <div class="result-big" id="p2-val">—</div>
+    <div id="p2-badge"></div>
+    <div class="breakdown" id="p2-breakdown"></div>
+  </div>
+
+  <p class="disclaimer">Cálculo orientativo para toma de decisión de testeo.</p>
+
+</div><!-- /screen-precio -->
+
+
+<!-- ══════════════════════════════════════════
+     PANTALLA 2 — CPA MÁXIMO
+═══════════════════════════════════════════ -->
+<div class="screen" id="screen-cpa">
+
+  <div class="screen-header">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>Paso 2 · Antes de lanzar</div>
+    <h1>Calcula tu CPA Máximo<br>antes de lanzar anuncios</h1>
+    <p class="screen-subtitle">El <strong>CPA Máximo</strong> es lo máximo que puedes pagar por conseguir una venta. Si Facebook te cobra más que eso, pierdes dinero.</p>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Tu producto</div>
+    <div class="input-grid">
+      <div class="field">
+        <div class="field-label">Precio de Venta</div>
+        <div class="input-row">
+          <span class="prefix">€</span>
+          <input type="number" id="pventa" value="29.99" step="0.01" min="0" oninput="calcular()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Coste del Producto</div>
+        <div class="input-row">
+          <span class="prefix">€</span>
+          <input type="number" id="coste" value="4.00" step="0.01" min="0" oninput="calcular()">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <div class="section-label">Operador logístico</div>
+    <div class="toggle-wrap">
+      <button class="toggle-btn" id="btn-dropi-c" onclick="selectOperador('dropi')">
+        <span class="toggle-name">Dropi</span>
+        <span class="toggle-desc">Todo incluido,<br>sin coste devolución</span>
+        <span class="toggle-badge">~€7 total</span>
+      </button>
+      <button class="toggle-btn active" id="btn-dropea-c" onclick="selectOperador('dropea')">
+        <span class="toggle-name">Dropea</span>
+        <span class="toggle-desc">Envío + fulfill + COD<br>con coste devolución</span>
+        <span class="toggle-badge">~€6.50 neto</span>
+      </button>
+    </div>
+    <div class="log-info" id="log-info-c"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Tasas logísticas</div>
+    <div class="ranges-grid">
+      <div class="range-field">
+        <div class="range-header">
+          <div class="field-label">% Enviados</div>
+          <div class="range-val" id="lbl-envio-c">90%</div>
+        </div>
+        <input type="range" id="pct-envio-c" min="50" max="100" value="90" oninput="syncRanges('c'); calcular();">
+        <div class="range-sub">De 100 leads, cuántos se envían</div>
+      </div>
+      <div class="range-field">
+        <div class="range-header">
+          <div class="field-label">% Entregados</div>
+          <div class="range-val" id="lbl-entrega-c">80%</div>
+        </div>
+        <input type="range" id="pct-entrega-c" min="30" max="100" value="80" oninput="syncRanges('c'); calcular();">
+        <div class="range-sub">De los enviados, cuántos se cobran</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-card blue-top">
+    <div class="result-eyebrow">Tu CPA Máximo en Facebook</div>
+    <div class="result-big" id="cpa-max-val">—</div>
+    <div class="result-sub" id="cpa-max-sub">—</div>
+
+    <div class="result-divider"></div>
+
+    <div class="cpa-compare">
+      <div class="cpa-compare-col">
+        <div class="cpa-compare-lbl">Tu CPA objetivo</div>
+        <div class="cpa-compare-val" id="cmp-obj">€7</div>
+      </div>
+      <div class="cpa-compare-arrow" id="cmp-arrow">→</div>
+      <div class="cpa-compare-col">
+        <div class="cpa-compare-lbl">CPA máximo</div>
+        <div class="cpa-compare-val" id="cmp-max">—</div>
+      </div>
+      <div class="cpa-compare-gap" id="cmp-gap"></div>
+    </div>
+
+    <div id="verdict-wrap" style="margin-top:12px;"></div>
+
+    <div class="result-divider"></div>
+
+    <div class="mini-metrics">
+      <div class="mini-metric">
+        <div class="mini-lbl">Profit / pedido</div>
+        <div class="mini-val" id="m-profit">—</div>
+      </div>
+      <div class="mini-metric">
+        <div class="mini-lbl">Margen</div>
+        <div class="mini-val" id="m-margen">—</div>
+      </div>
+      <div class="mini-metric">
+        <div class="mini-lbl">ROAS Real</div>
+        <div class="mini-val" id="m-roas">—</div>
+      </div>
+    </div>
+
+    <!-- BEROAS -->
+    <div class="beroas-row">
+      <div>
+        <div class="beroas-label"><strong>ROAS de Break-Even</strong></div>
+        <div class="beroas-hint" id="beroas-hint">—</div>
+      </div>
+      <div class="beroas-val" id="beroas-val">—</div>
+    </div>
+
+    <!-- NEXT STEP -->
+    <div class="next-step" id="next-step-box">
+      <div class="next-step-icon">🎯</div>
+      <div>
+        <div class="next-step-title">¿Dónde pongo este número?</div>
+        <div class="next-step-body" id="next-step-body">—</div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="disclaimer">
+    Los costes logísticos son aproximaciones. Consulta las tarifas exactas<br>con tu operador antes de lanzar campañas.
+  </p>
+
+</div><!-- /screen-cpa -->
+
+
+
+<!-- ══════════════════════════════════════════
+     PANTALLA 3 — RESUMEN
+═══════════════════════════════════════════ -->
+<div class="screen" id="screen-resumen">
+
+  <div class="screen-header">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>Resumen</div>
+    <h2>Ficha de tu producto</h2>
+    <p class="screen-subtitle">Dale un nombre al producto y descarga tu análisis para tenerlo siempre a mano.</p>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Nombre del producto</div>
+    <input class="producto-input" id="nombre-producto" type="text"
+      placeholder="Ej: Masajeador cervical / Faja correctora..."
+      oninput="renderResumen()">
+  </div>
+
+  <!-- SUMMARY PREVIEW -->
+  <div class="summary-card" id="summary-preview">
+    <div class="summary-product-name" id="sum-nombre">—</div>
+    <div class="summary-date" id="sum-fecha">—</div>
+
+    <div class="summary-operador" id="sum-operador">—</div>
+
+    <div class="summary-hero">
+      <div class="summary-hero-item green">
+        <div class="summary-hero-lbl">Precio de testeo</div>
+        <div class="summary-hero-val" id="sum-precio">—</div>
+      </div>
+      <div class="summary-hero-item blue">
+        <div class="summary-hero-lbl">CPA Máximo FB</div>
+        <div class="summary-hero-val" id="sum-cpa-max">—</div>
+      </div>
+    </div>
+
+    <div id="sum-rows"></div>
+
+    <div class="summary-verdict" id="sum-verdict"></div>
+  </div>
+
+  <button class="dl-btn" onclick="descargarPDF()">
+    <span>⬇️</span> Descargar ficha en PDF
+  </button>
+
+  <p class="disclaimer" style="margin-top:12px;">
+    La ficha se genera con los datos actuales de la calculadora.
+  </p>
+
+</div><!-- /screen-resumen -->
+</div><!-- /page -->
+
+<script>
+const OPERADORES = {
+  dropi: {
+    nombre: 'Dropi',
+    envio: 7.0, cod: 0, devolucion: 0,
+    descripcion: [
+      { label: 'Envío + fulfill + COD', valor: '€7.00', nota: 'por pedido enviado' },
+      { label: 'Devolución', valor: '€0.00', nota: 'sin coste' },
+    ]
+  },
+  dropea: {
+    nombre: 'Dropea',
+    envio: 4.5, cod: 1.0, devolucion: 4.5,
+    descripcion: [
+      { label: 'Envío + fulfill', valor: '€4.50', nota: 'por pedido enviado' },
+      { label: 'COD', valor: '€1.00', nota: 'solo si se entrega' },
+      { label: 'Devolución + fulfill', valor: '€4.50', nota: 'solo si se devuelve' },
+    ]
+  }
+};
+
+let operadorActivo = 'dropea';
+let precioTesteo   = 24.99;
+const CPA_REF      = 7; // CPA de referencia estándar para testeo
+
+// ── SCREEN ─────────────────────────────────────────────────────
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (name === 'resumen') renderResumen();
+  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('pill-' + name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── OPERADOR ────────────────────────────────────────────────────
+function selectOperador(op) {
+  operadorActivo = op;
+  // Sync all 4 toggle buttons
+  [['btn-dropi-p','dropi'],['btn-dropea-p','dropea'],
+   ['btn-dropi-c','dropi'],['btn-dropea-c','dropea']].forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('active', val === op);
+  });
+  renderLogInfo();
+  calcular();
+  calcularPrecio();
+}
+
+function renderLogInfo() {
+  const op   = OPERADORES[operadorActivo];
+  const html = op.descripcion.map(item =>
+    `<div class="log-item"><div class="log-dot"></div><strong>${item.label}:</strong> ${item.valor} <span style="color:#aaa">— ${item.nota}</span></div>`
+  ).join('');
+  ['log-info-p','log-info-c'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+}
+
+// ── RANGES — keep both screens in sync ─────────────────────────
+function syncRanges(src) {
+  const pS = parseFloat(document.getElementById('pct-envio-'   + src).value);
+  const pD = parseFloat(document.getElementById('pct-entrega-' + src).value);
+  const other = src === 'p' ? 'c' : 'p';
+  // Sync values
+  document.getElementById('pct-envio-'   + other).value = pS;
+  document.getElementById('pct-entrega-' + other).value = pD;
+  // Update all labels and gradients
+  ['p','c'].forEach(s => {
+    setRangeDisplay('pct-envio-'   + s, 'lbl-envio-'   + s, pS);
+    setRangeDisplay('pct-entrega-' + s, 'lbl-entrega-' + s, pD);
+  });
+}
+
+function setRangeDisplay(inputId, labelId, val) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  el.value = val;
+  document.getElementById(labelId).textContent = val + '%';
+  const pct = ((val - parseFloat(el.min)) / (parseFloat(el.max) - parseFloat(el.min))) * 100;
+  el.style.setProperty('--pct', pct + '%');
+}
+
+// ── GASTOS LOGÍSTICOS ──────────────────────────────────────────
+function calcGLog(pS, pD) {
+  const op = OPERADORES[operadorActivo];
+  if (operadorActivo === 'dropi') {
+    return (pS / pD) * op.envio;
+  } else {
+    return (pS / pD) * op.envio + op.cod + (pS * (1 - pD) / pD) * op.devolucion;
+  }
+}
+
+// ── CALC CPA MÁXIMO ────────────────────────────────────────────
+function calcular() {
+  const pv    = parseFloat(document.getElementById('pventa').value) || 0;
+  const prod  = costeConIva(parseFloat(document.getElementById('coste').value) || 0);
+  const pS    = parseFloat(document.getElementById('pct-envio-c').value)   / 100;
+  const pD    = parseFloat(document.getElementById('pct-entrega-c').value) / 100;
+  const op    = OPERADORES[operadorActivo];
+  const gLog  = calcGLog(pS, pD);
+
+  const cpaMaxFb  = (pv - prod - gLog) * pS * pD;
+  const cpaReal   = CPA_REF / (pS * pD);
+  const profit    = pv - prod - cpaReal - gLog;
+  const margen    = pv > 0 ? profit / pv : 0;
+  // ROAS Real = ingresos cobrados ÷ gasto publicitario total
+  // = (pv × pS×pD) ÷ (CPA_REF × 1) — por pedido FB
+  const roas      = CPA_REF > 0 ? (pv * pS * pD) / CPA_REF : 0;
+  // BEROAS correcto: ROAS que Facebook debe mostrar para estar en break-even
+  // Cuando CPA_FB = CPA_Max, profit = 0 (break-even)
+  // ROAS Facebook = Precio de Venta ÷ CPA_Facebook
+  // En break-even: BEROAS = pv ÷ cpaMaxFb
+  const beroas = cpaMaxFb > 0 ? pv / cpaMaxFb : 0;
+  const gap       = cpaMaxFb - CPA_REF;
+
+  // Big number
+  const valEl = document.getElementById('cpa-max-val');
+  valEl.textContent = '€' + Math.max(0, cpaMaxFb).toFixed(2);
+  valEl.style.color = gap >= 3 ? 'var(--green)' : gap >= 0 ? 'var(--amber)' : 'var(--red)';
+
+  document.getElementById('cpa-max-sub').textContent =
+    `Con ${op.nombre} · ${(pS*100).toFixed(0)}% enviados · ${(pD*100).toFixed(0)}% entregados`;
+
+  // Compare row — always uses CPA_REF as reference
+  document.getElementById('cmp-obj').textContent = '€' + CPA_REF.toFixed(2);
+  document.getElementById('cmp-max').textContent = '€' + Math.max(0, cpaMaxFb).toFixed(2);
+  const gapEl = document.getElementById('cmp-gap');
+  const arrowEl = document.getElementById('cmp-arrow');
+  if (gap >= 0) {
+    document.getElementById('cmp-obj').style.color = 'var(--text)';
+    document.getElementById('cmp-max').style.color = 'var(--green)';
+    arrowEl.style.color = 'var(--green)';
+    gapEl.innerHTML = `<span style="color:var(--green)">✓ €${gap.toFixed(2)} de margen de seguridad</span>`;
+  } else {
+    document.getElementById('cmp-obj').style.color = 'var(--red)';
+    document.getElementById('cmp-max').style.color = 'var(--text)';
+    arrowEl.style.color = 'var(--red)';
+    gapEl.innerHTML = `<span style="color:var(--red)">✗ Con €${CPA_REF} de CPA ya estás perdiendo dinero</span>`;
+  }
+
+  // Verdict
+  let icon, txt, cls;
+  if (gap >= 5)      { icon='🚀'; txt=`Tienes €${gap.toFixed(2)} de colchón. Puedes escalar sin miedo.`; cls='verdict-good'; }
+  else if (gap >= 2) { icon='✅'; txt=`Lanzable. €${gap.toFixed(2)} de margen antes de entrar en pérdidas.`; cls='verdict-good'; }
+  else if (gap >= 0) { icon='⚠️'; txt=`Margen muy justo. Cualquier subida del CPA te pone en pérdidas.`; cls='verdict-warn'; }
+  else               { icon='❌'; txt=`Los costes superan el precio. Sube el precio o reduce el coste del producto.`; cls='verdict-bad'; }
+  document.getElementById('verdict-wrap').innerHTML = `<div class="verdict ${cls}">${icon} ${txt}</div>`;
+
+  // Mini metrics
+  const pc = margen >= 0.20 ? 'c-green' : margen >= 0.10 ? 'c-amber' : 'c-red';
+  const profitEl = document.getElementById('m-profit');
+  profitEl.textContent = (profit >= 0 ? '+' : '') + '€' + profit.toFixed(2);
+  profitEl.className = 'mini-val ' + pc;
+  const margenEl = document.getElementById('m-margen');
+  margenEl.textContent = (margen * 100).toFixed(1) + '%';
+  margenEl.className = 'mini-val ' + pc;
+  const roasEl = document.getElementById('m-roas');
+  roasEl.textContent = roas.toFixed(2) + '×';
+  roasEl.className = 'mini-val ' + (roas >= 2.5 ? 'c-green' : roas >= 2.0 ? 'c-amber' : 'c-red');
+
+  // BEROAS
+  document.getElementById('beroas-val').textContent = beroas > 0 ? beroas.toFixed(2) + '×' : '—';
+  document.getElementById('beroas-hint').textContent = beroas > 0
+    ? `En el Ads Manager: si tu ROAS baja de ${beroas.toFixed(2)}×, estás en pérdidas`
+    : '—';
+
+  // Next step box
+  document.getElementById('next-step-body').innerHTML =
+    `Guarda este número: <strong>€${Math.max(0,cpaMaxFb).toFixed(2)}</strong>. Cuando lances tus campañas, es tu tope de referencia. Si tu CPA en Facebook supera esa cifra, estás perdiendo dinero en cada venta y toca parar a analizar qué está fallando.`;
+}
+
+// ── CALC PRECIO TESTEO ─────────────────────────────────────────
+function setPrecioTesteo(precio, el) {
+  precioTesteo = precio;
+  document.querySelectorAll('.pchip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  calcularPrecio();
+}
+
+function calcularPrecio() {
+  const prod = costeConIva(parseFloat(document.getElementById('p2-coste').value) || 0);
+  const pS   = parseFloat(document.getElementById('pct-envio-p').value)   / 100;
+  const pD   = parseFloat(document.getElementById('pct-entrega-p').value) / 100;
+  const gLog = calcGLog(pS, pD);
+  const op   = OPERADORES[operadorActivo];
+
+  const cpaReal   = CPA_REF / (pS * pD);
+  const costes    = prod + cpaReal + gLog;
+  const profit    = precioTesteo - costes;
+  const margen    = precioTesteo > 0 ? profit / precioTesteo : 0;
+  const margenPct = (margen * 100).toFixed(1);
+
+  // Viabilidad — umbral 20% mínimo para testeo en España
+  let eyebrow, badgeHtml, valColor;
+  if (profit >= 3 && margen >= 0.20) {
+    eyebrow   = '✅ Viable para testear';
+    badgeHtml = `<div class="viabilidad-badge vb-green">✅ ${margenPct}% de margen — adelante</div>`;
+    valColor  = 'var(--green)';
+  } else if (profit >= 0) {
+    eyebrow   = '⚠️ Margen muy justo';
+    badgeHtml = `<div class="viabilidad-badge vb-amber">⚠️ ${margenPct}% — cualquier problema te pone en pérdidas</div>`;
+    valColor  = 'var(--amber)';
+  } else {
+    eyebrow   = '❌ No viable a este precio';
+    badgeHtml = `<div class="viabilidad-badge vb-red">❌ Pierdes €${Math.abs(profit).toFixed(2)} por cada pedido cobrado</div>`;
+    valColor  = 'var(--red)';
+  }
+
+  document.getElementById('p2-eyebrow').textContent = eyebrow;
+  const valEl = document.getElementById('p2-val');
+  valEl.textContent = '€' + precioTesteo.toFixed(2);
+  valEl.style.color = valColor;
+  document.getElementById('p2-badge').innerHTML = badgeHtml;
+
+  document.getElementById('p2-breakdown').innerHTML = `
+    <div class="pb-row"><span>💵 Precio de venta</span><span class="pb-val" style="color:var(--green)">+€${precioTesteo.toFixed(2)}</span></div>
+    <div class="pb-row"><span>📦 Coste producto</span><span class="pb-val">-€${prod.toFixed(2)}</span></div>
+    <div class="pb-row"><span>📣 CPA Real (ref. €${CPA_REF} FB)</span><span class="pb-val">-€${cpaReal.toFixed(2)}</span></div>
+    <div class="pb-row"><span>🚚 Gastos logísticos</span><span class="pb-val">-€${gLog.toFixed(2)}</span></div>
+    <div class="pb-row pb-total">
+      <span>${profit >= 0 ? '✅ Beneficio por pedido' : '❌ Pérdida por pedido'}</span>
+      <span class="pb-val" style="color:${profit >= 0 ? 'var(--green)' : 'var(--red)'}">${profit >= 0 ? '+' : ''}€${profit.toFixed(2)} (${margenPct}%)</span>
+    </div>
+  `;
+}
+
+
+// ── IVA CHECK ───────────────────────────────────────────────────
+let ivaProveedor = false;
+
+function toggleIva() {
+  ivaProveedor = !ivaProveedor;
+  const wrap = document.getElementById('iva-check');
+  const box  = document.getElementById('iva-checkbox');
+  const body = document.getElementById('iva-check-body');
+  wrap.classList.toggle('checked', ivaProveedor);
+  box.textContent = ivaProveedor ? '✓' : '';
+  body.innerHTML  = ivaProveedor
+    ? 'Activado — <strong>sumando 21% al coste del producto</strong> en ambos cálculos.'
+    : 'No lo marques si no estás seguro al 100%. <strong>Averígualo antes de lanzar.</strong>';
+  calcularPrecio();
+  calcular();
+}
+
+function costeConIva(raw) {
+  return ivaProveedor ? raw * 1.21 : raw;
+}
+
+
+// ── RESUMEN ─────────────────────────────────────────────────────
+function renderResumen() {
+  const nombre = document.getElementById('nombre-producto').value.trim();
+  const pv     = parseFloat(document.getElementById('pventa').value)  || 0;
+  const prod   = costeConIva(parseFloat(document.getElementById('coste').value) || 0);
+  const pS     = parseFloat(document.getElementById('pct-envio-c').value)   / 100;
+  const pD     = parseFloat(document.getElementById('pct-entrega-c').value) / 100;
+  const gLog   = calcGLog(pS, pD);
+  const op     = OPERADORES[operadorActivo];
+
+  const cpaMaxFb = Math.max(0, (pv - prod - gLog) * pS * pD);
+  const cpaReal  = CPA_REF / (pS * pD);
+  const profit   = pv - prod - cpaReal - gLog;
+  const margen   = pv > 0 ? profit / pv : 0;
+  const beroas   = (pv - prod - gLog) > 0 ? pv / (pv - prod - gLog) : 0;
+  const gap      = cpaMaxFb - CPA_REF;
+
+  // Header
+  document.getElementById('sum-nombre').textContent = nombre || 'Sin nombre';
+  const now = new Date();
+  document.getElementById('sum-fecha').textContent =
+    `Análisis · ${now.toLocaleDateString('es-ES', {day:'2-digit',month:'long',year:'numeric'})}`;
+
+  document.getElementById('sum-operador').textContent =
+    `${op.nombre} · ${(pS*100).toFixed(0)}% enviados · ${(pD*100).toFixed(0)}% entregados`;
+
+  // Hero
+  document.getElementById('sum-precio').textContent   = '€' + precioTesteo.toFixed(2);
+  document.getElementById('sum-cpa-max').textContent  = '€' + cpaMaxFb.toFixed(2);
+
+  // Rows
+  document.getElementById('sum-rows').innerHTML = `
+    <div class="summary-row"><span class="summary-row-lbl">Coste del producto</span><span class="summary-row-val">€${prod.toFixed(2)}</span></div>
+    <div class="summary-row"><span class="summary-row-lbl">Gastos logísticos / pedido</span><span class="summary-row-val">€${gLog.toFixed(2)}</span></div>
+    <div class="summary-row"><span class="summary-row-lbl">CPA Real (ref. €${CPA_REF} FB)</span><span class="summary-row-val">€${cpaReal.toFixed(2)}</span></div>
+    <div class="summary-row"><span class="summary-row-lbl">Beneficio / pedido cobrado</span><span class="summary-row-val" style="color:${profit>=0?'var(--green)':'var(--red)'}">
+      ${profit>=0?'+':''}€${profit.toFixed(2)} (${(margen*100).toFixed(1)}%)</span></div>
+    <div class="summary-row"><span class="summary-row-lbl">ROAS de Break-Even</span><span class="summary-row-val" style="color:var(--blue)">${beroas.toFixed(2)}×</span></div>
+  `;
+
+  // Verdict
+  let vbg, vtxt;
+  if (gap >= 5)      { vbg='var(--green-bg)'; vtxt=`🚀 Producto viable — tu CPA objetivo (€${CPA_REF}) tiene €${gap.toFixed(2)} de margen de seguridad.`; }
+  else if (gap >= 2) { vbg='var(--green-bg)'; vtxt=`✅ Lanzable — €${gap.toFixed(2)} de colchón antes de entrar en pérdidas.`; }
+  else if (gap >= 0) { vbg='var(--amber-bg)'; vtxt=`⚠️ Margen muy justo — cualquier subida del CPA te pone en pérdidas.`; }
+  else               { vbg='var(--red-bg)';   vtxt=`❌ No viable — los costes superan el precio. Ajusta antes de lanzar.`; }
+  const vEl = document.getElementById('sum-verdict');
+  vEl.style.background = vbg;
+  vEl.textContent = vtxt;
+}
+
+function descargarPDF() {
+  renderResumen();
+  const nombre   = document.getElementById('nombre-producto').value.trim() || 'producto';
+  const preview  = document.getElementById('summary-preview');
+  const logoSrc  = document.querySelector('.header-logo img').src;
+  const now      = new Date();
+  const fecha    = now.toLocaleDateString('es-ES', {day:'2-digit',month:'long',year:'numeric'});
+
+  const pv    = parseFloat(document.getElementById('pventa').value)  || 0;
+  const prod  = costeConIva(parseFloat(document.getElementById('coste').value) || 0);
+  const pS    = parseFloat(document.getElementById('pct-envio-c').value) / 100;
+  const pD    = parseFloat(document.getElementById('pct-entrega-c').value) / 100;
+  const gLog  = calcGLog(pS, pD);
+  const op    = OPERADORES[operadorActivo];
+  const cpaMaxFb = Math.max(0, (pv - prod - gLog) * pS * pD);
+  const cpaReal  = CPA_REF / (pS * pD);
+  const profit   = pv - prod - cpaReal - gLog;
+  const margen   = pv > 0 ? profit / pv : 0;
+  const beroas   = (pv - prod - gLog) > 0 ? pv / (pv - prod - gLog) : 0;
+  const gap      = cpaMaxFb - CPA_REF;
+
+  let vcolor, vtxt;
+  if (gap >= 5)      { vcolor='#1a7f3c'; vtxt=`🚀 Producto viable — €${gap.toFixed(2)} de margen de seguridad.`; }
+  else if (gap >= 2) { vcolor='#1a7f3c'; vtxt=`✅ Lanzable — €${gap.toFixed(2)} de colchón antes de pérdidas.`; }
+  else if (gap >= 0) { vcolor='#b7600a'; vtxt=`⚠️ Margen muy justo — cualquier subida del CPA genera pérdidas.`; }
+  else               { vcolor='#c0392b'; vtxt=`❌ No viable — ajusta precio o coste antes de lanzar.`; }
+
+  const cpaColor = gap >= 2 ? '#0071e3' : gap >= 0 ? '#b7600a' : '#c0392b';
+
+  // Build HTML content
+  const printHTML = `<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <title>Ficha ${nombre}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fff; color: #1d1d1f; padding: 40px; max-width: 600px; margin: 0 auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 2px solid #f0f0f2; }
+    .logo { height: 48px; }
+    .header-right { text-align: right; }
+    .date { font-size: 11px; color: #86868b; margin-top: 4px; }
+    h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+    .badge { display: inline-block; background: #e8f2ff; color: #0051a2; border-radius: 100px; padding: 4px 12px; font-size: 11px; font-weight: 700; margin: 8px 0 24px; }
+    .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    .hero-item { border-radius: 12px; padding: 18px; text-align: center; }
+    .hero-item.green { background: #eaf5ed; }
+    .hero-item.blue  { background: #e8f2ff; }
+    .hero-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #86868b; margin-bottom: 6px; }
+    .hero-item.green .hero-lbl { color: #1a7f3c; }
+    .hero-item.blue  .hero-lbl { color: #0051a2; }
+    .hero-val { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.05em; }
+    .hero-item.green .hero-val { color: #1a7f3c; }
+    .hero-item.blue  .hero-val { color: ${cpaColor}; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    tr { border-top: 1px solid #f0f0f2; }
+    tr:first-child { border-top: none; }
+    td { padding: 10px 4px; font-size: 13px; }
+    td:last-child { text-align: right; font-weight: 700; }
+    .verdict { border-radius: 10px; padding: 14px 16px; font-size: 13px; font-weight: 600; color: ${vcolor}; background: ${gap>=2?'#eaf5ed':gap>=0?'#fef3e2':'#fdf0ef'}; text-align: center; margin-bottom: 24px; }
+    .footer { font-size: 10px; color: #86868b; text-align: center; border-top: 1px solid #f0f0f2; padding-top: 16px; }
+    @media print { body { padding: 20px; } }
+  </style></head><body>
+  <div class="header">
+    <img src="${logoSrc}" class="logo" alt="EcomBomb">
+    <div class="header-right">
+      <div style="font-size:11px;color:#86868b;">Calculadora COD</div>
+      <div class="date">${fecha}</div>
+    </div>
+  </div>
+  <h1>${nombre || 'Sin nombre'}</h1>
+  <div class="badge">${op.nombre} · ${(pS*100).toFixed(0)}% enviados · ${(pD*100).toFixed(0)}% entregados</div>
+  <div class="hero">
+    <div class="hero-item green">
+      <div class="hero-lbl">Precio de testeo</div>
+      <div class="hero-val">€${precioTesteo.toFixed(2)}</div>
+    </div>
+    <div class="hero-item blue">
+      <div class="hero-lbl">CPA Máximo FB</div>
+      <div class="hero-val">€${cpaMaxFb.toFixed(2)}</div>
+    </div>
+  </div>
+  <table>
+    <tr><td style="color:#86868b">Coste del producto</td><td>€${prod.toFixed(2)}</td></tr>
+    <tr><td style="color:#86868b">Gastos logísticos / pedido</td><td>€${gLog.toFixed(2)}</td></tr>
+    <tr><td style="color:#86868b">CPA Real (ref. €${CPA_REF} FB)</td><td>€${cpaReal.toFixed(2)}</td></tr>
+    <tr><td style="color:#86868b">Beneficio / pedido cobrado</td><td style="color:${profit>=0?'#1a7f3c':'#c0392b'}">${profit>=0?'+':''}€${profit.toFixed(2)} (${(margen*100).toFixed(1)}%)</td></tr>
+    <tr><td style="color:#86868b">ROAS de Break-Even</td><td style="color:#0071e3">${beroas.toFixed(2)}×</td></tr>
+  </table>
+  <div class="verdict">${vtxt}</div>
+  <div class="footer">Generado con Calculadora COD · EcomBomb · ecombomb.com</div>
+  </body></html>`;
+
+  // Use hidden iframe to print — avoids popup blocker completely
+  let iframe = document.getElementById('print-frame');
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.id = 'print-frame';
+    iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;';
+    document.body.appendChild(iframe);
+  }
+  iframe.srcdoc = printHTML;
+  iframe.onload = () => {
+    setTimeout(() => { iframe.contentWindow.focus(); iframe.contentWindow.print(); }, 400);
+  };
+}
+// ── INIT ───────────────────────────────────────────────────────
+['p','c'].forEach(s => {
+  setRangeDisplay('pct-envio-'   + s, 'lbl-envio-'   + s, 90);
+  setRangeDisplay('pct-entrega-' + s, 'lbl-entrega-' + s, 80);
+});
+renderLogInfo();
+calcular();
+calcularPrecio();
+</script>
+</body>
+</html>
